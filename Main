@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<title>RR.DE</title>
+
+<style>
+body{
+font-family: Arial, sans-serif;
+background: linear-gradient(135deg,#1e1e1e,#3a3a3a);
+color:white;
+text-align:center;
+margin:0;
+}
+
+header{
+background:#111;
+padding:20px;
+font-size:35px;
+font-weight:bold;
+letter-spacing:2px;
+}
+
+.container{
+margin-top:40px;
+}
+
+button{
+padding:15px 30px;
+margin:15px;
+font-size:18px;
+border:none;
+border-radius:8px;
+cursor:pointer;
+background:#00a2ff;
+color:white;
+transition:0.3s;
+}
+
+button:hover{
+background:#0077cc;
+}
+
+.robux-btn{
+color:black;
+}
+
+.formbox{
+background:#222;
+padding:30px;
+width:320px;
+margin:auto;
+border-radius:10px;
+box-shadow:0 0 15px rgba(0,0,0,0.5);
+}
+
+input,select{
+width:100%;
+padding:10px;
+margin-top:10px;
+margin-bottom:15px;
+border:none;
+border-radius:5px;
+}
+
+.submit{
+background:#00c853;
+color:white;
+font-weight:bold;
+}
+
+.submit:hover{
+background:#00a844;
+}
+
+.notice{
+background:#10133a;
+border-left:4px solid #00a2ff;
+padding:12px;
+border-radius:8px;
+margin-top:15px;
+}
+
+.hidden{
+display:none;
+}
+</style>
+</head>
+
+<body>
+
+<header>RR.DE</header>
+
+<div class="container" id="start">
+
+<h2>Wähle eine Option</h2>
+
+<button class="robux-btn" onclick="showNameForm()">Robux</button>
+<button onclick="notAvailable()">Roblox Account</button>
+
+</div>
+
+<!-- Formular -->
+<div id="nameFormSection" class="hidden">
+<div class="formbox">
+
+<h2>Dein Roblox Name</h2>
+
+<form id="nameForm">
+
+<input type="text" id="robloxName" placeholder="Roblox Name" required>
+
+<input type="text" id="code" placeholder="Code" required>
+
+<button class="submit" type="submit">Weiter</button>
+
+</form>
+
+</div>
+</div>
+
+<!-- Spielauswahl -->
+<div id="gameSection" class="hidden">
+<div class="formbox">
+
+<h2>Spiel auswählen</h2>
+
+<select id="gameSelect">
+
+<option value="">-- Spiel wählen --</option>
+<option value="Steal a Brainrot">Steal a Brainrot</option>
+<option value="PLS Donate">PLS Donate</option>
+<option value="Escape Tsunami">Escape Tsunami</option>
+<option value="Andere">Andere Option</option>
+
+</select>
+
+<div id="otherDiv" class="hidden">
+<input type="text" id="otherText" placeholder="Andere Option eingeben">
+</div>
+
+<h3>Belohnung auswählen</h3>
+
+<select id="rewardSelect">
+<option value="">-- Belohnung wählen --</option>
+</select>
+
+<button class="submit" id="sendBtn">Bestätigen</button>
+
+</div>
+</div>
+
+<!-- Formspree Formular -->
+<form id="finalForm" action="https://formspree.io/f/xkoqovdn" method="POST" class="hidden">
+
+<input type="text" name="robloxName" id="finalRobloxName">
+<input type="text" name="code" id="finalCode">
+<input type="text" name="spiel" id="finalSpiel">
+<input type="text" name="belohnung" id="finalBelohnung">
+<textarea name="nachricht" id="finalMessage"></textarea>
+
+</form>
+
+<script>
+
+function showNameForm(){
+document.getElementById("start").style.display="none"
+document.getElementById("nameFormSection").style.display="block"
+}
+
+function notAvailable(){
+alert("Zurzeit nicht verfügbar")
+}
+
+document.getElementById("nameForm").addEventListener("submit",function(e){
+
+e.preventDefault()
+
+const roblox=document.getElementById("robloxName").value
+const code=document.getElementById("code").value
+
+if(!roblox || !code){
+alert("Bitte alle Felder ausfüllen")
+return
+}
+
+document.getElementById("nameFormSection").style.display="none"
+document.getElementById("gameSection").style.display="block"
+
+})
+
+const rewards={
+"Steal a Brainrot":["VIP","Bannhammer","Laserpistole","2x Geld"],
+"PLS Donate":["100 Robux","500 Robux","1000 Robux","2000 Robux","5000 Robux"],
+"Escape Tsunami":["100 Trade Tokens","500 Trade Tokens","2000 Trade Tokens","VIP","VIP+"]
+}
+
+document.getElementById("gameSelect").addEventListener("change",function(){
+
+const game=this.value
+const rewardSelect=document.getElementById("rewardSelect")
+
+rewardSelect.innerHTML='<option value="">-- Belohnung wählen --</option>'
+
+if(game==="Andere"){
+document.getElementById("otherDiv").style.display="block"
+rewardSelect.innerHTML='<option value="Eigene Option">Eigene Option</option>'
+}else{
+
+document.getElementById("otherDiv").style.display="none"
+
+rewards[game].forEach(r=>{
+
+const opt=document.createElement("option")
+opt.value=r
+opt.textContent=r
+
+rewardSelect.appendChild(opt)
+
+})
+
+}
+
+})
+
+document.getElementById("sendBtn").addEventListener("click",function(){
+
+const roblox=document.getElementById("robloxName").value
+const code=document.getElementById("code").value
+const game=document.getElementById("gameSelect").value
+const reward=document.getElementById("rewardSelect").value
+const other=document.getElementById("otherText").value
+
+if(!roblox || !code || !game || !reward){
+alert("Bitte alles auswählen")
+return
+}
+
+const spiel=(game==="Andere" && other)?other:game
+
+document.getElementById("finalRobloxName").value=roblox
+document.getElementById("finalCode").value=code
+document.getElementById("finalSpiel").value=spiel
+document.getElementById("finalBelohnung").value=reward
+document.getElementById("finalMessage").value=`Roblox Name: ${roblox}
+Code: ${code}
+Spiel: ${spiel}
+Belohnung: ${reward}`
+
+const formData=new FormData(document.getElementById("finalForm"))
+
+fetch("https://formspree.io/f/xkoqovdn",{
+method:"POST",
+body:formData,
+headers:{'Accept':'application/json'}
+}).then(()=>{
+
+document.getElementById("gameSection").innerHTML=
+'<h2>Bestellung erfolgreich ✅</h2>'+
+'<div class="notice">Ihre Bestellung wird innerhalb von 24 Stunden geliefert. Wenn es zu Verzögerungen kommt, probieren Sie es später erneut.</div>'+
+'<button onclick="location.reload()">Neu starten</button>'
+
+})
+
+})
+
+</script>
+
+</body>
+</html>
